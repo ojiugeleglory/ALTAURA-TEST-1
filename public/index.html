@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form Capture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero-card">
+        <p class="eyebrow">ALTAURA TEST</p>
+        <h1>Collect form responses and save them locally.</h1>
+        <p class="lead">
+          Fill in the form below and each submission will be written to the saved_forms folder in your workspace.
+        </p>
+      </section>
+
+      <section class="form-card">
+        <form id="entryForm" class="form-grid">
+          <label>
+            Full name
+            <input type="text" name="name" placeholder="Jordan Taylor" required />
+          </label>
+
+          <label>
+            Email
+            <input type="email" name="email" placeholder="jordan@example.com" required />
+          </label>
+
+          <label>
+            Company
+            <input type="text" name="company" placeholder="AltAura Labs" required />
+          </label>
+
+          <label>
+            Phone
+            <input type="tel" name="phone" placeholder="+1 555 123 4567" />
+          </label>
+
+          <label class="full-width">
+            Message
+            <textarea name="message" rows="5" placeholder="Tell us what you need..." required></textarea>
+          </label>
+
+          <div class="actions full-width">
+            <button type="submit">Save form</button>
+            <p id="status" class="status" aria-live="polite">Ready to save.</p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('entryForm');
+      const status = document.getElementById('status');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+
+        status.textContent = 'Saving your response...';
+        status.className = 'status pending';
+
+        try {
+          const response = await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok || !result.ok) {
+            throw new Error(result.message || 'Failed to save form.');
+          }
+
+          status.textContent = `Saved to ${result.savedTo}`;
+          status.className = 'status success';
+          form.reset();
+        } catch (error) {
+          status.textContent = error.message || 'Something went wrong.';
+          status.className = 'status error';
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "altaura-form-site",
+  "version": "1.0.0",
+  "description": "Single-page form website that saves submissions to a local folder",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
